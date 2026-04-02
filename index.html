@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS GENERAL KNOWLEDGE | SUBHASH JHA AI</title>
+    
+    <!-- Tailwind CSS aur Lucide Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f1f5f9;
+        }
+
+        .chat-screen {
+            height: calc(100vh - 160px);
+        }
+
+        .glass-header {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .message-bubble {
+            max-width: 85%;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .mic-active {
+            background-color: #ef4444 !important;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .ai-gradient-text {
+            background: linear-gradient(to right, #60a5fa, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .image-preview-container {
+            max-width: 200px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 8px;
+            border: 2px solid #3b82f6;
+        }
+    </style>
+</head>
+<body class="overflow-hidden">
+
+    <div class="flex flex-col h-screen">
+        <!-- Header -->
+        <header class="glass-header p-4 sticky top-0 z-50">
+            <div class="max-w-4xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- Human Logo -->
+                    <div class="bg-blue-600 p-2 rounded-xl shadow-lg shadow-blue-500/20">
+                        <i data-lucide="user-round" class="text-white w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-black text-white tracking-tight leading-none uppercase">CS GENERAL KNOWLEDGE</h1>
+                        <p class="text-[10px] ai-gradient-text font-bold uppercase tracking-widest mt-1">SUBHASH JHA • EXPERT AI</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 px-3 py-1 bg-slate-800/50 rounded-full border border-slate-700">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    <span class="text-[10px] font-bold text-slate-300 uppercase">System Active</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Chat Area -->
+        <main id="chat-container" class="flex-grow overflow-y-auto p-4 md:p-8 space-y-6 no-scrollbar chat-screen">
+            <!-- Welcome Message -->
+            <div class="flex gap-4 message-bubble">
+                <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center shrink-0 shadow-lg">
+                    <i data-lucide="user-round" class="text-white w-6 h-6"></i>
+                </div>
+                <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl rounded-tl-none shadow-xl text-slate-200">
+                    <p class="text-sm md:text-base leading-relaxed">
+                        Namaste! Main hoon <strong class="text-blue-400">Subhash Jha</strong>. <br>
+                        Aap mujhse General Knowledge ya Computer Science se juda koi bhi sawal puch sakte hain. <br><br>
+                        Aap **photo** bhi upload kar sakte hain agar aapko kisi tasveer ke baare mein janna ho!
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Loading Indicator -->
+        <div id="loading" class="hidden px-8 py-2 max-w-4xl mx-auto w-full">
+            <div class="flex items-center gap-2 text-blue-400 text-xs font-bold italic">
+                <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                SUBHASH JHA SOCH RAHA HAI...
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <footer class="p-4 bg-slate-900 border-t border-slate-800 backdrop-blur-md">
+            <div class="max-w-4xl mx-auto flex flex-col gap-2">
+                
+                <!-- Attachment Preview Area -->
+                <div id="attachment-preview" class="hidden flex items-center gap-2 bg-slate-800 p-2 rounded-lg border border-blue-500/50 w-fit">
+                    <img id="preview-img" src="" class="h-12 w-12 object-cover rounded" />
+                    <button onclick="clearAttachment()" class="text-red-400 hover:text-red-300">
+                        <i data-lucide="x-circle" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <!-- Photo Upload Button -->
+                    <label for="image-upload" class="w-12 h-12 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-blue-400 transition-all shadow-lg shrink-0 cursor-pointer">
+                        <i data-lucide="image-plus" class="w-6 h-6"></i>
+                        <input type="file" id="image-upload" accept="image/*" class="hidden" onchange="handleImageSelect(event)">
+                    </label>
+
+                    <!-- Voice Button -->
+                    <button id="mic-btn" title="Bol kar sawal puche" class="w-12 h-12 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition-all shadow-lg shrink-0">
+                        <i data-lucide="mic" class="w-6 h-6"></i>
+                    </button>
+                    
+                    <!-- Input Form -->
+                    <form id="chat-form" class="flex-grow relative flex items-center">
+                        <input 
+                            id="user-input"
+                            type="text" 
+                            placeholder="Sawal puche ya photo bhejein..." 
+                            class="w-full bg-slate-800/80 border border-slate-700 text-white rounded-2xl py-4 px-6 pr-14 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-sm md:text-base shadow-inner"
+                            autocomplete="off"
+                        />
+                        <button type="submit" class="absolute right-2 p-2 bg-blue-600 rounded-xl text-white hover:bg-blue-500 transition-all shadow-lg active:scale-95">
+                            <i data-lucide="send-horizontal" class="w-5 h-5"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <p class="text-[9px] text-center text-slate-600 mt-2 uppercase tracking-widest">© Subhash Jha AI • Computer Science Expert</p>
+        </footer>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const chatContainer = document.getElementById('chat-container');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const loading = document.getElementById('loading');
+        const micBtn = document.getElementById('mic-btn');
+        const attachmentPreview = document.getElementById('attachment-preview');
+        const previewImg = document.getElementById('preview-img');
+
+        // --- CONFIGURATION ---
+        const apiKey = ""; // Yahan apni API key dalein
+        const BASE_URL = "https://openrouter.ai/api/v1";
+        const MODEL = "anthropic/claude-3.5-sonnet"; 
+        const SYSTEM_PROMPT = "Aapka naam 'Subhash Jha' hai. Aap 'CS GENERAL KNOWLEDGE' website ke official AI assistant hain. Aap hamesha polite rehte hain aur Hinglish mein jawab dete hain. Computer Science aur General Knowledge aapka main focus hai. Aap ek insaan ki tarah behave karte hain.";
+
+        let selectedImageData = null;
+
+        // --- IMAGE HANDLING ---
+        function handleImageSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    selectedImageData = e.target.result;
+                    previewImg.src = selectedImageData;
+                    attachmentPreview.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function clearAttachment() {
+            selectedImageData = null;
+            attachmentPreview.classList.add('hidden');
+            document.getElementById('image-upload').value = '';
+        }
+
+        // --- SPEECH RECOGNITION ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'hi-IN';
+            
+            micBtn.addEventListener('click', () => {
+                try { recognition.start(); } catch (e) { recognition.stop(); }
+            });
+
+            recognition.onstart = () => {
+                micBtn.classList.add('mic-active');
+                userInput.placeholder = "Main sun raha hoon...";
+            };
+
+            recognition.onend = () => {
+                micBtn.classList.remove('mic-active');
+                userInput.placeholder = "Sawal puche ya photo bhejein...";
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                userInput.value = transcript;
+                sendMessage(transcript);
+            };
+        }
+
+        // --- API COMMUNICATION ---
+        async function fetchAIResponse(userText, imageData, retries = 5) {
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            
+            // Build content payload
+            const content = [{ type: "text", text: userText }];
+            if (imageData) {
+                content.push({
+                    type: "image_url",
+                    image_url: { url: imageData }
+                });
+            }
+
+            for (let i = 0; i <= retries; i++) {
+                try {
+                    const response = await fetch(`${BASE_URL}/chat/completions`, {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`,
+                            'HTTP-Referer': window.location.origin,
+                            'X-Title': 'Subhash Jha AI'
+                        },
+                        body: JSON.stringify({
+                            model: MODEL,
+                            messages: [
+                                { role: "system", content: SYSTEM_PROMPT },
+                                { role: "user", content: content }
+                            ]
+                        })
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 429 && i < retries) {
+                            await new Promise(res => setTimeout(res, delays[i]));
+                            continue;
+                        }
+                        throw new Error(`API Error: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    return data.choices?.[0]?.message?.content || "Maaf kijiye, main iska jawab abhi nahi de paa raha.";
+                } catch (error) {
+                    if (i === retries) throw error;
+                    await new Promise(res => setTimeout(res, delays[i]));
+                }
+            }
+        }
+
+        // --- UI LOGIC ---
+        function appendMessage(text, isUser, imageData = null) {
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex gap-4 message-bubble ${isUser ? 'ml-auto flex-row-reverse' : ''}`;
+            
+            const iconName = isUser ? 'user' : 'user-round';
+            const colorClass = isUser ? 'bg-slate-700' : 'bg-blue-600';
+            const bubbleClass = isUser 
+                ? 'bg-blue-600 text-white rounded-tr-none' 
+                : 'bg-slate-800 border border-slate-700 text-slate-200 rounded-tl-none';
+
+            let imgHtml = imageData ? `<img src="${imageData}" class="image-preview-container mb-3 shadow-md" />` : '';
+
+            wrapper.innerHTML = `
+                <div class="w-10 h-10 rounded-full ${colorClass} flex items-center justify-center shrink-0 shadow-lg">
+                    <i data-lucide="${iconName}" class="text-white w-6 h-6"></i>
+                </div>
+                <div class="${bubbleClass} p-5 rounded-2xl shadow-xl">
+                    ${imgHtml}
+                    <p class="text-sm md:text-base leading-relaxed">${text.replace(/\n/g, '<br>')}</p>
+                </div>
+            `;
+
+            chatContainer.appendChild(wrapper);
+            chatContainer.scrollTo({ top: chatContainer.scrollHeight, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        async function sendMessage(text) {
+            const query = text.trim();
+            if (!query && !selectedImageData) return;
+
+            const currentImg = selectedImageData;
+            appendMessage(query || "Sent a photo", true, currentImg);
+            
+            userInput.value = '';
+            clearAttachment();
+            loading.classList.remove('hidden');
+
+            try {
+                const aiResponse = await fetchAIResponse(query || "Tell me about this image", currentImg);
+                loading.classList.add('hidden');
+                appendMessage(aiResponse, false);
+            } catch (error) {
+                loading.classList.add('hidden');
+                appendMessage("System mein thodi dikkat hai. Kripya check karein ki API Key sahi hai ya nahi.", false);
+                console.error("API Failure:", error);
+            }
+        }
+
+        chatForm.onsubmit = (e) => {
+            e.preventDefault();
+            sendMessage(userInput.value);
+        };
+    </script>
+</body>
+</html>
